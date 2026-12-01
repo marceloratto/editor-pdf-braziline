@@ -1,0 +1,24 @@
+{
+  "name": "Editor de PDF · Braziline",
+  "short_name": "Editor PDF",
+  "description": "Editor de PDF de uso interno da Braziline. Os arquivos são processados neste computador.",
+  "lang": "pt-BR",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#24266b",
+  "theme_color": "#24266b",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "file_handlers": [
+    { "action": "./", "accept": { "application/pdf": [".pdf"] } }
+  ],
+  "related_applications": [{ "platform": "webapp", "url": "manifest.json" }],
+  "launch_handler": { "client_mode": "navigate-new" }
+}

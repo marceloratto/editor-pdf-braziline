@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Editor de PDF · Braziline</title>
+<meta name="description" content="Editor de PDF de uso interno da Braziline. Os arquivos são processados neste computador.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#24266b">
+<meta name="color-scheme" content="light dark">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>/*__CSS__*/</style>
+</head>
+<body class="no-doc">
+<script>
+/* Vigia: se a página chegar incompleta (o programa fica no fim do arquivo e não começa), recarrega sozinha. */
+(function () {
+  var KEY = "brz.bootRetry";
+  function check() {
+    if (window.__eqpStarted) { try { sessionStorage.removeItem(KEY); } catch (e) {} return; }
+    var n = 0;
+    try { n = +sessionStorage.getItem(KEY) || 0; sessionStorage.setItem(KEY, String(n + 1)); } catch (e) {}
+    if (n < 3) { location.reload(); return; }
+    var m = document.getElementById("bootMsg"), s = document.getElementById("bootSub"), b = document.getElementById("boot");
+    if (b) b.className = "err";
+    if (m) m.textContent = "N\u00e3o foi poss\u00edvel carregar o editor";
+    if (s) s.textContent = "A p\u00e1gina chegou incompleta. Verifique a internet e aperte F5 para tentar de novo.";
+  }
+  window.addEventListener("load", function () { setTimeout(check, 1200); });
+})();
+</script>
+
+<!-- tela de carregamento -->
+<div id="boot" role="status" aria-live="polite">
+  <img class="mark" src="brand/mark.png" width="76" height="76" alt="">
+  <div id="bootMsg">Preparando o editor</div>
+  <div class="boot-bar"><i id="bootBar"></i></div>
+  <div id="bootSub"></div>
+</div>
+
+<!-- barra superior -->
+<header id="top">
+  <button id="brand" class="brand" title="Sobre o programa">
+    <img class="wordmark-img" src="brand/logo-white.png" alt="Braziline" height="30">
+    <span class="app-name">Editor de PDF</span>
+  </button>
+  <button id="openBtn" class="tb" title="Abrir PDF (Ctrl+O)"><span data-ic="open"></span><span class="tb-label">Abrir</span></button>
+  <div class="tabs" id="tabs" role="tablist" aria-label="Arquivos abertos"></div>
+  <div class="tb-group" id="histGroup">
+    <button id="undoBtn" class="tb sq" disabled><span data-ic="undo"></span></button>
+    <button id="redoBtn" class="tb sq" disabled><span data-ic="redo"></span></button>
+  </div>
+  <div class="tb-group" id="zoomGroup">
+    <button id="zoomOut" class="tb sq" title="Afastar (−)"><span data-ic="minus"></span></button>
+    <button id="zoomVal" class="tb zoom-val" title="Opções de zoom">100%</button>
+    <button id="zoomIn" class="tb sq" title="Aproximar (+)"><span data-ic="plus"></span></button>
+  </div>
+  <button id="installBtn" class="tb install" hidden title="Instalar o editor neste computador"><span data-ic="install"></span><span class="tb-label">Instalar</span></button>
+  <button id="themeBtn" class="tb sq" title="Tema claro ou escuro"><span data-ic="moon"></span></button>
+  <button id="helpBtn" class="tb sq" title="Ajuda (F1)"><span data-ic="help"></span></button>
+  <div class="save-split">
+    <button id="saveBtn" class="save-main" disabled title="Salvar o PDF editado (Ctrl+S)"><span data-ic="save"></span><span>Salvar como…</span></button>
+    <button id="saveMenuBtn" class="save-more" disabled title="Opções para salvar"><span data-ic="chevDown"></span></button>
+  </div>
+</header>
+
+<!-- área de trabalho -->
+<div id="work">
+  <nav id="rail" aria-label="Ferramentas"></nav>
+  <aside id="thumbs" aria-label="Páginas">
+    <div class="pane-head">
+      <span class="pane-title">Páginas</span>
+      <span class="pane-count" id="thumbCount"></span>
+      <button class="btn ghost sq" id="thumbsClose" title="Esconder as miniaturas"><span data-ic="panelLeft"></span></button>
+    </div>
+    <div id="thumbList"></div>
+  </aside>
+  <main id="stage">
+    <div id="viewer" tabindex="0"><div id="pages"></div></div>
+    <button class="edge-btn left" id="thumbsOpen" title="Mostrar as miniaturas" hidden><span data-ic="panelLeft"></span></button>
+    <button class="edge-btn right" id="sideOpen" title="Mostrar o painel" hidden><span data-ic="panelRight"></span></button>
+    <div id="floatbar" hidden></div>
+    <div id="busy" hidden><div class="busy-box"><div id="busyMsg">Trabalhando…</div><div class="boot-bar"><i id="busyBar"></i></div></div></div>
+  </main>
+  <aside id="side" aria-label="Opções da ferramenta">
+    <div class="pane-head">
+      <span class="pane-title" id="sideTitle"></span>
+      <button class="btn ghost sq" id="sideClose" title="Esconder o painel"><span data-ic="panelRight"></span></button>
+    </div>
+    <div id="panel"></div>
+  </aside>
+</div>
+
+<!-- tela inicial -->
+<div id="home">
+  <div class="sheet" id="sheet">
+    <svg class="sheet-frame" aria-hidden="true"><rect class="frame-line" x="0" y="0" width="100%" height="100%"/></svg>
+    <div class="sheet-body">
+      <div class="sheet-main">
+        <h1 id="homeTitle">Solte um PDF nesta folha</h1>
+        <p class="sheet-lead">ou abra um arquivo e escolha por onde começar. Tudo é processado neste computador: o PDF não é enviado para a internet.</p>
+        <div class="sheet-actions">
+          <button class="btn primary big" id="homeOpen"><span data-ic="open"></span><span>Abrir PDF…</span></button>
+          <button class="btn big" id="homeInstall" hidden><span data-ic="install"></span><span>Instalar neste computador</span></button>
+        </div>
+        <div class="tiles" id="tiles"></div>
+      </div>
+      <div class="sheet-side">
+        <div class="recents" id="recents" hidden>
+          <div class="recents-head"><span>Abertos recentemente</span><button class="link" id="recentsClear">limpar</button></div>
+          <div id="recentList"></div>
+        </div>
+        <div class="titleblock" aria-label="Sobre o programa">
+          <div class="tb-cell tb-logo"><img src="brand/logo.png" alt="Braziline" width="760" height="340"></div>
+          <div class="tb-cell wide"><small>Programa</small><b>Editor de PDF</b></div>
+          <div class="tb-cell wide"><small>Empresa</small><b>Braziline</b></div>
+          <div class="tb-cell"><small>Uso</small><b>Interno</b></div>
+          <div class="tb-cell"><small>Versão</small><b>__VERSION__</b></div>
+          <div class="tb-cell"><small>Folha</small><b>01/01</b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- legenda (rodapé) -->
+<footer id="legend">
+  <div class="lg-cell grow" id="lgMsg">Pronto.</div>
+  <div class="lg-cell" id="lgPageCell" hidden><small>Folha</small><b id="lgPage">–</b></div>
+  <div class="lg-cell" id="lgFormatCell" hidden><small>Formato</small><b id="lgFormat">–</b></div>
+  <div class="lg-cell" id="lgZoomCell" hidden><small>Zoom</small><b id="lgZoom">100%</b></div>
+  <button class="lg-cell lg-btn" id="lgLog" hidden title="Ver o que foi feito nesta sessão"><small>Registro</small><b id="lgLogN">0</b></button>
+  <div class="lg-cell brandcell"><b>Braziline</b></div>
+  <div class="lg-cell brandcell"><small>Uso</small><b>interno</b></div>
+</footer>
+
+<div id="dialogs"></div>
+<div id="menus"></div>
+<div id="toasts" aria-live="polite"></div>
+<input type="file" id="fileInput" multiple accept="application/pdf,.pdf" hidden>
+<input type="file" id="mergeInput" accept="application/pdf,.pdf" multiple hidden>
+<input type="file" id="imageInput" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" hidden>
+
+<script type="text/plain" id="engine-src">__ENGINE__</script>
+<script type="module">
+const APP_VERSION = "__VERSION__";
+const APP_BUILD = "__BUILD__";
+const MUPDF_VERSION = "__MUPDF_VERSION__";
+/*__APP__*/
+</script>
+</body>
+</html>
